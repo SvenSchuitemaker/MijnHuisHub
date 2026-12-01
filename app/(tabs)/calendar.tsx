@@ -1,3 +1,4 @@
+import { AppAlert as Alert } from "@/components/AppAlert";
 import { colors } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCurrentFamily } from "@/hooks/useCurrentFamily";
@@ -9,7 +10,7 @@ import { Picker } from "@react-native-picker/picker";
 import { useEffect, useMemo, useState } from "react";
 import {
     ActivityIndicator,
-    Alert,
+
     Modal,
     Platform,
     Pressable,
