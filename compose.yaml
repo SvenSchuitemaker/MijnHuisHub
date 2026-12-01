@@ -1,0 +1,10 @@
+services:
+  mijnhuishub:
+    build:
+      context: .
+      args:
+        EXPO_PUBLIC_SUPABASE_URL: ${EXPO_PUBLIC_SUPABASE_URL:?Set Supabase URL}
+        EXPO_PUBLIC_SUPABASE_ANON_KEY: ${EXPO_PUBLIC_SUPABASE_ANON_KEY:?Set public Supabase key}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8083:80"

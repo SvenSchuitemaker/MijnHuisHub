@@ -1,10 +1,11 @@
+import { AppAlert as Alert } from "@/components/AppAlert";
 import { colors } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "expo-router";
 import { useState } from "react";
 import {
     ActivityIndicator,
-    Alert,
+
     KeyboardAvoidingView,
     Platform,
     Pressable,

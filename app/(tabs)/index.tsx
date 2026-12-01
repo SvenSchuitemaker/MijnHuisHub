@@ -1,10 +1,11 @@
+import { AppAlert as Alert } from "@/components/AppAlert";
 import { colors } from "@/constants/theme";
 import { useCurrentFamily } from "@/hooks/useCurrentFamily";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
-    Alert,
+
     Pressable,
     ScrollView,
     StyleSheet,
