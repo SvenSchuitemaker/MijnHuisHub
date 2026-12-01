@@ -4,7 +4,7 @@ import { useCurrentFamily } from "@/hooks/useCurrentFamily";
 import { supabase } from "@/lib/supabase";
 import DateTimePicker, {
     DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
+} from "@/components/DateTimeInput";
 import { Picker } from "@react-native-picker/picker";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -518,7 +518,7 @@ export default function CalendarScreen() {
         event: DateTimePickerEvent,
         selectedValue?: Date
     ) => {
-        if (Platform.OS === "android") {
+        if ((Platform.OS === "android" || Platform.OS === "web")) {
             setShowDatePicker(false);
         }
 
@@ -533,7 +533,7 @@ export default function CalendarScreen() {
         event: DateTimePickerEvent,
         selectedValue?: Date
     ) => {
-        if (Platform.OS === "android") {
+        if ((Platform.OS === "android" || Platform.OS === "web")) {
             setShowStartTimePicker(false);
         }
 
@@ -548,7 +548,7 @@ export default function CalendarScreen() {
         event: DateTimePickerEvent,
         selectedValue?: Date
     ) => {
-        if (Platform.OS === "android") {
+        if ((Platform.OS === "android" || Platform.OS === "web")) {
             setShowEndTimePicker(false);
         }
 
