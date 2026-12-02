@@ -468,6 +468,7 @@ export default function TasksScreen() {
                     <Text style={styles.inlineLoadingText}>Taken laden...</Text>
                 )}
 
+                <View style={desktop && styles.desktopList}>
                 {tasks.length === 0 && !loadingTasks ? (
                     <View style={styles.emptyCard}>
                         <Text style={styles.emptyCardTitle}>Nog geen taken</Text>
@@ -482,7 +483,7 @@ export default function TasksScreen() {
                         return (
                             <Pressable
                                 key={task.id}
-                                style={styles.taskCard}
+                                style={[styles.taskCard, desktop && styles.desktopListCard]}
                                 onPress={() => toggleTask(task)}
                             >
                                 <View
@@ -524,6 +525,7 @@ export default function TasksScreen() {
                         );
                     })
                 )}
+                </View>
             </ScrollView>
 
             <Modal visible={modalVisible} animationType="slide" transparent>
@@ -668,6 +670,8 @@ export default function TasksScreen() {
 const styles = StyleSheet.create({
     desktopModalOverlay: { justifyContent: "center", alignItems: "center", padding: 24 },
     desktopModalCard: { width: "100%", maxWidth: 600, borderRadius: 24 },
+    desktopList: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+    desktopListCard: { flexGrow: 1, flexBasis: "45%", minWidth: 0, marginBottom: 0 },
     desktopContent: { width: "100%", maxWidth: 1200, alignSelf: "center", padding: 32, paddingBottom: 40 },
     centerScreen: {
         flex: 1,
