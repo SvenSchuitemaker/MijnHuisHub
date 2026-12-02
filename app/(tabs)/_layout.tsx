@@ -1,8 +1,11 @@
+import { Platform, useWindowDimensions } from "react-native";
 import { Tabs } from "expo-router";
 import { CalendarDays, CheckSquare, Home, ShoppingCart, Users } from "lucide-react-native";
 import { colors } from "@/constants/theme";
 
 export default function TabLayout() {
+    const { width } = useWindowDimensions();
+    const desktop = Platform.OS === "web" && width >= 1000;
     return (
         <Tabs
             screenOptions={{
@@ -14,7 +17,17 @@ export default function TabLayout() {
                 },
                 tabBarActiveTintColor: colors.primary,
                 tabBarInactiveTintColor: colors.muted,
-                tabBarStyle: {
+                tabBarPosition: desktop ? "left" : "bottom",
+                tabBarLabelPosition: desktop ? "beside-icon" : "below-icon",
+                tabBarActiveBackgroundColor: desktop ? "#F0ECFA" : undefined,
+                tabBarStyle: desktop ? {
+                    width: 220,
+                    paddingTop: 24,
+                    paddingHorizontal: 12,
+                    backgroundColor: colors.card,
+                    borderRightColor: colors.border,
+                    borderRightWidth: 1,
+                } : {
                     height: 64,
                     paddingBottom: 8,
                     paddingTop: 8,
