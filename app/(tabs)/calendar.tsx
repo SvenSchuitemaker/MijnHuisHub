@@ -10,6 +10,7 @@ import { Picker } from "@react-native-picker/picker";
 import { useEffect, useMemo, useState } from "react";
 import {
     ActivityIndicator,
+    useWindowDimensions,
 
     Modal,
     Platform,
@@ -258,6 +259,8 @@ function getEventTimeLabel(event: CalendarEvent) {
 }
 
 export default function CalendarScreen() {
+    const { width } = useWindowDimensions();
+    const desktop = Platform.OS === "web" && width >= 1000;
     const { user } = useAuth();
     const { family, loadingFamily } = useCurrentFamily();
 
@@ -587,7 +590,7 @@ export default function CalendarScreen() {
 
     return (
         <View style={styles.screen}>
-            <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+            <ScrollView style={styles.container} contentContainerStyle={[styles.content, desktop && styles.desktopContent]}>
                 <View style={styles.header}>
                     <View>
                         <Text style={styles.title}>Kalender</Text>
@@ -746,6 +749,7 @@ export default function CalendarScreen() {
                                                     disabled={!day.dateKey}
                                                     style={[
                                                         styles.dayBox,
+                                                        desktop && styles.desktopDay,
                                                         !day.dateKey && styles.emptyDayBox,
                                                         isToday && styles.todayBox,
                                                         isSelected && styles.selectedDayBox,
@@ -767,7 +771,14 @@ export default function CalendarScreen() {
                                                         {day.dayNumber}
                                                     </Text>
 
-                                                    <View style={styles.monthDotsWrapper}>
+                                                    {desktop ? (
+                                                        <View style={{ width: "100%", paddingHorizontal: 5 }}>
+                                                            {dayEvents.slice(0, 2).map(event => (
+                                                                <Text key={event.id} numberOfLines={1} style={{ color: colors.text, fontSize: 11, backgroundColor: "#EDE9FE", borderLeftWidth: 3, borderLeftColor: event.color ?? colors.primary, paddingHorizontal: 4, marginBottom: 2 }}>{event.title}</Text>
+                                                            ))}
+                                                            {dayEvents.length > 2 && <Text style={{ color: colors.muted, fontSize: 11 }}>+{dayEvents.length - 2} meer</Text>}
+                                                        </View>
+                                                    ) : <View style={styles.monthDotsWrapper}>
                                                         {dayEvents.map((event) => (
                                                             <View
                                                                 key={event.id}
@@ -780,7 +791,7 @@ export default function CalendarScreen() {
                                                                 ]}
                                                             />
                                                         ))}
-                                                    </View>
+                                                    </View>}
                                                 </Pressable>
                                             );
                                         })}
@@ -984,12 +995,12 @@ export default function CalendarScreen() {
             </ScrollView>
 
             <Modal visible={modalVisible} animationType="slide" transparent>
-                <View style={styles.modalOverlay}>
+                <View style={[styles.modalOverlay, desktop && styles.desktopModalOverlay]}>
                     <ScrollView
-                        style={styles.modalScroll}
-                        contentContainerStyle={styles.modalScrollContent}
+                        style={[styles.modalScroll, desktop && { width: "100%" }]}
+                        contentContainerStyle={[styles.modalScrollContent, desktop && styles.desktopModalOverlay]}
                     >
-                        <View style={styles.modalCard}>
+                        <View style={[styles.modalCard, desktop && styles.desktopModalCard]}>
                             <Text style={styles.modalTitle}>Afspraak toevoegen</Text>
 
                             <Text style={styles.inputLabel}>Titel</Text>
@@ -1109,6 +1120,10 @@ export default function CalendarScreen() {
 }
 
 const styles = StyleSheet.create({
+    desktopDay: { aspectRatio: undefined, minHeight: 94, justifyContent: "flex-start", transform: [] },
+    desktopModalOverlay: { justifyContent: "center", alignItems: "center", padding: 24 },
+    desktopModalCard: { width: "100%", maxWidth: 600, borderRadius: 24 },
+    desktopContent: { width: "100%", maxWidth: 1440, alignSelf: "center", padding: 32, paddingBottom: 40 },
     centerScreen: {
         flex: 1,
         backgroundColor: colors.background,

@@ -10,6 +10,7 @@ import { Picker } from "@react-native-picker/picker";
 import { useEffect, useMemo, useState } from "react";
 import {
     ActivityIndicator,
+    useWindowDimensions,
 
     Modal,
     Platform,
@@ -166,6 +167,8 @@ function getReadableDeadline(deadline: string | null) {
 }
 
 export default function TasksScreen() {
+    const { width } = useWindowDimensions();
+    const desktop = Platform.OS === "web" && width >= 1000;
     const { user } = useAuth();
     const { family, loadingFamily } = useCurrentFamily();
 
@@ -449,7 +452,7 @@ export default function TasksScreen() {
 
     return (
         <View style={styles.screen}>
-            <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+            <ScrollView style={styles.container} contentContainerStyle={[styles.content, desktop && styles.desktopContent]}>
                 <View style={styles.header}>
                     <View>
                         <Text style={styles.title}>Taken</Text>
@@ -465,6 +468,7 @@ export default function TasksScreen() {
                     <Text style={styles.inlineLoadingText}>Taken laden...</Text>
                 )}
 
+                <View style={desktop && styles.desktopList}>
                 {tasks.length === 0 && !loadingTasks ? (
                     <View style={styles.emptyCard}>
                         <Text style={styles.emptyCardTitle}>Nog geen taken</Text>
@@ -479,7 +483,7 @@ export default function TasksScreen() {
                         return (
                             <Pressable
                                 key={task.id}
-                                style={styles.taskCard}
+                                style={[styles.taskCard, desktop && styles.desktopListCard]}
                                 onPress={() => toggleTask(task)}
                             >
                                 <View
@@ -521,11 +525,13 @@ export default function TasksScreen() {
                         );
                     })
                 )}
+                </View>
             </ScrollView>
 
             <Modal visible={modalVisible} animationType="slide" transparent>
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalCard}>
+                <View style={[styles.modalOverlay, desktop && styles.desktopModalOverlay]}>
+                    <ScrollView style={desktop ? { width: "100%", maxWidth: 600, flexGrow: 0 } : { flexGrow: 0 }} keyboardShouldPersistTaps="handled">
+                    <View style={[styles.modalCard, desktop && styles.desktopModalCard]}>
                         <Text style={styles.modalTitle}>Taak toevoegen</Text>
 
                         <Text style={styles.inputLabel}>Taak</Text>
@@ -654,6 +660,7 @@ export default function TasksScreen() {
                             </Pressable>
                         </View>
                     </View>
+                    </ScrollView>
                 </View>
             </Modal>
         </View>
@@ -661,6 +668,11 @@ export default function TasksScreen() {
 }
 
 const styles = StyleSheet.create({
+    desktopModalOverlay: { justifyContent: "center", alignItems: "center", padding: 24 },
+    desktopModalCard: { width: "100%", maxWidth: 600, borderRadius: 24 },
+    desktopList: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+    desktopListCard: { flexGrow: 1, flexBasis: "45%", minWidth: 0, marginBottom: 0 },
+    desktopContent: { width: "100%", maxWidth: 1200, alignSelf: "center", padding: 32, paddingBottom: 40 },
     centerScreen: {
         flex: 1,
         backgroundColor: colors.background,
