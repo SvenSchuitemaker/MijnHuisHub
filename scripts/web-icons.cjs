@@ -1,0 +1,11 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const dist = path.resolve(__dirname, '../dist');
+const base = (process.env.PAGES_BASE_URL || '').replace(/\/+$/, '');
+const icon = base + '/apple-touch-icon.png';
+fs.copyFileSync(path.resolve(__dirname, '../assets/images/icon.png'), path.join(dist, 'apple-touch-icon.png'));
+const htmlPath = path.join(dist, 'index.html');
+const html = fs.readFileSync(htmlPath, 'utf8');
+if (!/<\/head>/i.test(html)) throw new Error('Missing HTML head in web export');
+fs.writeFileSync(htmlPath, html.replace(/<\/head>/i, '<link rel="apple-touch-icon" href="' + icon + '" />\n</head>'));
+console.log('Apple touch icon added to web export.');
