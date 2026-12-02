@@ -5,6 +5,8 @@ import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    useWindowDimensions,
+    Platform,
 
     Pressable,
     ScrollView,
@@ -52,6 +54,8 @@ const availableProfileColors = [
 ];
 
 export default function FamilyScreen() {
+    const { width } = useWindowDimensions();
+    const desktop = Platform.OS === "web" && width >= 1000;
     const { user, signOut } = useAuth();
 
     const [loading, setLoading] = useState(true);
@@ -386,7 +390,7 @@ export default function FamilyScreen() {
     }
 
     return (
-        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <ScrollView style={styles.container} contentContainerStyle={[styles.content, desktop && styles.desktopContent]}>
             <Text style={styles.title}>Gezin</Text>
             <Text style={styles.subtitle}>Beheer je gezin en gezinsleden.</Text>
 
@@ -611,6 +615,7 @@ export default function FamilyScreen() {
 }
 
 const styles = StyleSheet.create({
+    desktopContent: { width: "100%", maxWidth: 900, alignSelf: "center", padding: 32, paddingBottom: 40 },
     centerScreen: {
         flex: 1,
         backgroundColor: colors.background,
