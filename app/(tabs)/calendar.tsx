@@ -997,7 +997,7 @@ export default function CalendarScreen() {
             <Modal visible={modalVisible} animationType="slide" transparent>
                 <View style={[styles.modalOverlay, desktop && styles.desktopModalOverlay]}>
                     <ScrollView
-                        style={styles.modalScroll}
+                        style={[styles.modalScroll, desktop && { width: "100%" }]}
                         contentContainerStyle={[styles.modalScrollContent, desktop && styles.desktopModalOverlay]}
                     >
                         <View style={[styles.modalCard, desktop && styles.desktopModalCard]}>
