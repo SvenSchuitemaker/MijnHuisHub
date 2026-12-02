@@ -165,6 +165,7 @@ export default function GroceriesScreen() {
                     <Text style={styles.inlineLoadingText}>Boodschappen laden...</Text>
                 )}
 
+                <View style={desktop && styles.desktopList}>
                 {groceries.length === 0 && !loadingGroceries ? (
                     <View style={styles.emptyCard}>
                         <Text style={styles.emptyCardTitle}>Nog geen boodschappen</Text>
@@ -176,7 +177,7 @@ export default function GroceriesScreen() {
                     groceries.map((item) => (
                         <Pressable
                             key={item.id}
-                            style={styles.itemCard}
+                            style={[styles.itemCard, desktop && styles.desktopListCard]}
                             onPress={() => toggleGrocery(item)}
                         >
                             <View style={[styles.checkbox, item.done && styles.checkboxDone]}>
@@ -192,6 +193,7 @@ export default function GroceriesScreen() {
                         </Pressable>
                     ))
                 )}
+                </View>
             </ScrollView>
 
             <Modal visible={modalVisible} animationType="slide" transparent>
@@ -240,6 +242,8 @@ export default function GroceriesScreen() {
 const styles = StyleSheet.create({
     desktopModalOverlay: { justifyContent: "center", alignItems: "center", padding: 24 },
     desktopModalCard: { width: "100%", maxWidth: 600, borderRadius: 24 },
+    desktopList: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+    desktopListCard: { flexGrow: 1, flexBasis: "45%", minWidth: 0, marginBottom: 0 },
     desktopContent: { width: "100%", maxWidth: 1200, alignSelf: "center", padding: 32, paddingBottom: 40 },
     centerScreen: {
         flex: 1,
