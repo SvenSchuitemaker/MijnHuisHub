@@ -6,6 +6,8 @@ import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    useWindowDimensions,
+    Platform,
 
     Modal,
     Pressable,
@@ -27,6 +29,8 @@ type GroceryItem = {
 };
 
 export default function GroceriesScreen() {
+    const { width } = useWindowDimensions();
+    const desktop = Platform.OS === "web" && width >= 1000;
     const { user } = useAuth();
     const { family, loadingFamily } = useCurrentFamily();
 
@@ -145,7 +149,7 @@ export default function GroceriesScreen() {
 
     return (
         <View style={styles.screen}>
-            <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+            <ScrollView style={styles.container} contentContainerStyle={[styles.content, desktop && styles.desktopContent]}>
                 <View style={styles.header}>
                     <View>
                         <Text style={styles.title}>Boodschappen</Text>
@@ -191,8 +195,9 @@ export default function GroceriesScreen() {
             </ScrollView>
 
             <Modal visible={modalVisible} animationType="slide" transparent>
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalCard}>
+                <View style={[styles.modalOverlay, desktop && styles.desktopModalOverlay]}>
+                    <ScrollView style={desktop ? { width: "100%", maxWidth: 600, flexGrow: 0 } : { flexGrow: 0 }} keyboardShouldPersistTaps="handled">
+                    <View style={[styles.modalCard, desktop && styles.desktopModalCard]}>
                         <Text style={styles.modalTitle}>Boodschap toevoegen</Text>
 
                         <TextInput
@@ -225,6 +230,7 @@ export default function GroceriesScreen() {
                             </Pressable>
                         </View>
                     </View>
+                    </ScrollView>
                 </View>
             </Modal>
         </View>
@@ -232,6 +238,9 @@ export default function GroceriesScreen() {
 }
 
 const styles = StyleSheet.create({
+    desktopModalOverlay: { justifyContent: "center", alignItems: "center", padding: 24 },
+    desktopModalCard: { width: "100%", maxWidth: 600, borderRadius: 24 },
+    desktopContent: { width: "100%", maxWidth: 1200, alignSelf: "center", padding: 32, paddingBottom: 40 },
     centerScreen: {
         flex: 1,
         backgroundColor: colors.background,
