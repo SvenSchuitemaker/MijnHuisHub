@@ -2,9 +2,12 @@ import { AppAlert as Alert } from "@/components/AppAlert";
 import { colors } from "@/constants/theme";
 import { useCurrentFamily } from "@/hooks/useCurrentFamily";
 import { supabase } from "@/lib/supabase";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    useWindowDimensions,
+    Platform,
 
     Pressable,
     ScrollView,
@@ -62,6 +65,9 @@ function getReadableEventDate(dateKey: string) {
 }
 
 export default function HomeScreen() {
+    const { width } = useWindowDimensions();
+    const desktop = Platform.OS === "web" && width >= 1000;
+    const router = useRouter();
     const { family, loadingFamily } = useCurrentFamily();
 
     const [stats, setStats] = useState<HomeStats>({
@@ -188,7 +194,7 @@ export default function HomeScreen() {
     }
 
     return (
-        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <ScrollView style={styles.container} contentContainerStyle={[styles.content, desktop && styles.desktopContent]}>
             <Text style={styles.title}>MijnHuisHub</Text>
             <Text style={styles.subtitle}>{family.name}</Text>
 
@@ -197,25 +203,25 @@ export default function HomeScreen() {
             )}
 
             <View style={styles.grid}>
-                <View style={styles.card}>
+                <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/calendar")} style={[styles.card, desktop && styles.desktopStat]}>
                     <Text style={styles.cardValue}>{stats.todayEvents}</Text>
                     <Text style={styles.cardLabel}>Afspraken vandaag</Text>
-                </View>
+                </Pressable>
 
-                <View style={styles.card}>
+                <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/groceries")} style={[styles.card, desktop && styles.desktopStat]}>
                     <Text style={styles.cardValue}>{stats.openGroceries}</Text>
                     <Text style={styles.cardLabel}>Open boodschappen</Text>
-                </View>
+                </Pressable>
 
-                <View style={styles.card}>
+                <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/tasks")} style={[styles.card, desktop && styles.desktopStat]}>
                     <Text style={styles.cardValue}>{stats.openTasks}</Text>
                     <Text style={styles.cardLabel}>Open taken</Text>
-                </View>
+                </Pressable>
 
-                <View style={styles.card}>
+                <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/family")} style={[styles.card, desktop && styles.desktopStat]}>
                     <Text style={styles.cardValue}>{stats.familyMembers}</Text>
                     <Text style={styles.cardLabel}>Gezinsleden</Text>
-                </View>
+                </Pressable>
             </View>
 
             <View style={styles.sectionHeader}>
@@ -260,6 +266,8 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+    desktopStat: { flex: 1, width: undefined, minWidth: 0 },
+    desktopContent: { width: "100%", maxWidth: 1200, alignSelf: "center", padding: 32, paddingBottom: 40 },
     centerScreen: {
         flex: 1,
         backgroundColor: colors.background,
