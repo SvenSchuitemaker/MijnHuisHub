@@ -232,6 +232,7 @@ export default function TasksScreen() {
                 "id, family_id, title, assigned_to, deadline, done, created_by, created_at"
             )
             .eq("family_id", family.id)
+            .eq("done", false)
             .order("created_at", { ascending: false });
 
         if (error) {
@@ -368,26 +369,21 @@ export default function TasksScreen() {
     };
 
     const toggleTask = async (task: Task) => {
-        const nextDone = !task.done;
-
-        setTasks((currentTasks) =>
-            currentTasks.map((currentTask) =>
-                currentTask.id === task.id
-                    ? { ...currentTask, done: nextDone }
-                    : currentTask
-            )
-        );
-
-        const { error } = await supabase
+        if (!family) return;
+        const { data, error } = await supabase
             .from("tasks")
-            .update({ done: nextDone })
-            .eq("id", task.id);
+            .update({ done: true })
+            .eq("id", task.id)
+            .eq("family_id", family.id)
+            .select("id")
+            .maybeSingle();
 
-        if (error) {
-            console.log("Taak updaten mislukt:", error.message);
-            Alert.alert("Fout", "Taak updaten mislukt.");
-            loadTasks();
+        if (error || !data) {
+            Alert.alert("Fout", "Taak afronden mislukt. Probeer opnieuw.");
+            return;
         }
+
+        setTasks((current) => current.filter((entry) => entry.id !== task.id));
     };
 
     const openAddModal = () => {

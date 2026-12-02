@@ -57,6 +57,7 @@ export default function GroceriesScreen() {
             .from("grocery_items")
             .select("id, family_id, name, category, done, created_by, created_at")
             .eq("family_id", family.id)
+            .eq("done", false)
             .order("created_at", { ascending: false });
 
         if (error) {
@@ -105,26 +106,21 @@ export default function GroceriesScreen() {
     };
 
     const toggleGrocery = async (item: GroceryItem) => {
-        const nextDone = !item.done;
-
-        setGroceries((currentItems) =>
-            currentItems.map((currentItem) =>
-                currentItem.id === item.id
-                    ? { ...currentItem, done: nextDone }
-                    : currentItem
-            )
-        );
-
-        const { error } = await supabase
+        if (!family) return;
+        const { data, error } = await supabase
             .from("grocery_items")
-            .update({ done: nextDone })
-            .eq("id", item.id);
+            .update({ done: true })
+            .eq("id", item.id)
+            .eq("family_id", family.id)
+            .select("id")
+            .maybeSingle();
 
-        if (error) {
-            console.log("Boodschap updaten mislukt:", error.message);
-            Alert.alert("Fout", "Boodschap updaten mislukt.");
-            loadGroceries();
+        if (error || !data) {
+            Alert.alert("Fout", "Boodschap afronden mislukt. Probeer opnieuw.");
+            return;
         }
+
+        setGroceries((current) => current.filter((entry) => entry.id !== item.id));
     };
 
     if (loadingFamily) {
