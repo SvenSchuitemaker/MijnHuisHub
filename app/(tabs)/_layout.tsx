@@ -1,10 +1,13 @@
 import { Platform, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Tabs } from "expo-router";
 import { CalendarDays, CheckSquare, Home, ShoppingCart, Users } from "lucide-react-native";
 import { colors } from "@/constants/theme";
 
 export default function TabLayout() {
     const { width } = useWindowDimensions();
+    const insets = useSafeAreaInsets();
+    const bottomSpace = Math.max(insets.bottom, Platform.OS === "web" ? 24 : 8);
     const desktop = Platform.OS === "web" && width >= 1000;
     return (
         <Tabs
@@ -28,8 +31,8 @@ export default function TabLayout() {
                     borderRightColor: colors.border,
                     borderRightWidth: 1,
                 } : {
-                    height: 64,
-                    paddingBottom: 8,
+                    height: 64 + bottomSpace,
+                    paddingBottom: bottomSpace,
                     paddingTop: 8,
                 },
             }}
@@ -54,6 +57,7 @@ export default function TabLayout() {
                 name="groceries"
                 options={{
                     title: "Boodschappen",
+                    tabBarLabel: desktop ? "Boodschappen" : "Boodsch.",
                     tabBarIcon: ({ color, size }) => <ShoppingCart color={color} size={size} />,
                 }}
             />
